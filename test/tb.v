@@ -3,7 +3,14 @@
 
 module tb ();
 
-  // Wire up the inputs and outputs:
+  // Volcado de señales para GTKWave o Surfer
+  initial begin
+    $dumpfile("tb.fst");
+    $dumpvars(0, tb);
+    #1;
+  end
+
+  // Cables de conexión para cocotb
   reg clk;
   reg rst_n;
   reg ena;
@@ -36,47 +43,5 @@ module tb ();
       .clk    (clk),      // clock
       .rst_n  (rst_n)     // not reset
   );
-
-  // Reloj de 50 MHz (periodo de 20 ns)
-  initial clk = 1'b0;
-  always #10 clk = ~clk;
-
-  // Estímulos y volcado de ondas
-  initial begin
-    // Generar archivo de ondas para GTKWave o Surfer
-    $dumpfile("tb.fst");
-    $dumpvars(0, tb);
-
-    // 1. Inicialización y reset
-    ena    = 1'b1;   // Siempre en 1 cuando el diseño está activo
-    rst_n  = 1'b0;
-    ui_in  = 8'd0;
-    uio_in = 8'd0;
-    #40;
-    rst_n  = 1'b1;
-
-    // 2. Probar 0% (0/256)
-    ui_in = 8'd0;
-    repeat (256) @(posedge clk);
-
-    // 3. Probar 25% (64/256)
-    ui_in = 8'd64;
-    repeat (512) @(posedge clk);
-
-    // 4. Probar 50% (128/256)
-    ui_in = 8'd128;
-    repeat (512) @(posedge clk);
-
-    // 5. Probar 75% (192/256)
-    ui_in = 8'd192;
-    repeat (512) @(posedge clk);
-
-    // 6. Probar ~100% (255/256)
-    ui_in = 8'd255;
-    repeat (512) @(posedge clk);
-
-    $display("Simulación de Tiny Tapeout completada.");
-    $finish;
-  end
 
 endmodule
